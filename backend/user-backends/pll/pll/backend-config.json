@@ -1,0 +1,39 @@
+{
+  "name": "pll",
+  "description": "",
+  "dbType": "mysql",
+  "dbConfig": {
+    "host": "localhost",
+    "port": 3306,
+    "database": "pll-user",
+    "username": "root",
+    "password": ""
+  },
+  "userId": "ZgbqhoVXZneAOKRPCFZG0IEP",
+  "modules": {
+    "user": {
+      "fields": {
+        "name": {
+          "type": "String",
+          "unique": true
+        }
+      },
+      "apis": {
+        "post": true,
+        "get": true,
+        "getById": true,
+        "put": true,
+        "delete": true
+      },
+      "userId": "ZgbqhoVXZneAOKRPCFZG0IEP"
+    }
+  },
+  "generatedModules": {
+    "generated": [
+      "user"
+    ]
+  },
+  "createdAt": "2025-11-30T17:37:41.684Z",
+  "updatedAt": "2025-11-30T17:37:54.915Z",
+  "settings": {}
+}
