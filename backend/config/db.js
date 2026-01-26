@@ -3,7 +3,16 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-  const smtpConfig = {
+
+console.log('ENV CHECK ----------------');
+console.log('DB_HOST:', process.env.DB_HOST);
+console.log('DB_NAME:', process.env.DB_NAME);
+console.log('DB_USER:', process.env.DB_USER);
+console.log('DB_PASSWORD:', process.env.DB_PASSWORD ? 'LOADED' : 'MISSING');
+console.log('DB_PORT:', process.env.DB_PORT);
+console.log('---------------------------');
+
+const smtpConfig = {
   host: process.env.SMTP_HOST,
   port: process.env.SMTP_PORT,
   secure: process.env.SMTP_SECURE,
@@ -20,6 +29,7 @@ const sequelize = new Sequelize(
   process.env.DB_PASSWORD,
   {
     host: process.env.DB_HOST,
+    port: process.env.DB_PORT || 3306,
     dialect: 'mysql',
     logging: false,
   }
