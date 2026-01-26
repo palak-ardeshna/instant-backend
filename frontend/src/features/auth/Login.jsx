@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLoginMutation } from './authApi';
 import { useNavigate } from 'react-router-dom';
+import GoogleLoginButton from '../../components/GoogleLoginButton';
 import './AuthStyles.css';
 
 export default function Login({ onSuccess }) {
@@ -60,6 +61,12 @@ export default function Login({ onSuccess }) {
             {isLoading ? 'Logging in...' : 'Login'}
           </button>
           
+          <div className="divider">OR</div>
+          
+          <div className="google-login-container">
+            <GoogleLoginButton />
+          </div>
+          
           {isSuccess && <div className="success-message">Login successful!</div>}
           {error && <div className="error-message">{error.data?.message || 'Login failed'}</div>}
           
@@ -70,4 +77,4 @@ export default function Login({ onSuccess }) {
       </div>
     </div>
   );
-} 
+}

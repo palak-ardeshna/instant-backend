@@ -3,6 +3,8 @@ import cors from 'cors';
 import routes from './routes/index.js';
 import { connectDB, sequelize } from './config/db.js';
 import { createDefaultUser } from './controllers/userController.js';
+import { syncModels } from './models/index.js';
+import { verifyEmailConfig } from './utils/emailService.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -32,8 +34,11 @@ const startServer = async () => {
   try {
     await connectDB();
     
-    // Sync models with database
-    await sequelize.sync({ alter: true });
+    // Sync all models with database
+    await syncModels();
+    
+    // Verify email configuration
+    await verifyEmailConfig();
     
     // Create default admin user
     await createDefaultUser();

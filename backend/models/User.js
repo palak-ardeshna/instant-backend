@@ -17,11 +17,23 @@ const User = sequelize.define('User', {
   },
   password: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true, // Allow null for Google users who don't have a password
   },
   isAdmin: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
+  },
+  isVerified: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
+  googleId: {
+    type: DataTypes.STRING,
+    allowNull: true, // Allow null for regular users
+  },
+  profilePicture: {
+    type: DataTypes.STRING,
+    allowNull: true,
   },
 });
 

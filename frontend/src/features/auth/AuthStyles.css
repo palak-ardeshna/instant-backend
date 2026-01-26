@@ -99,6 +99,37 @@
   cursor: not-allowed;
 }
 
+/* Divider for Google login */
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.5rem 0;
+  color: #6b7280;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.divider::before {
+  margin-right: 0.5rem;
+}
+
+.divider::after {
+  margin-left: 0.5rem;
+}
+
+/* Google login container */
+.google-login-container {
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+}
+
 /* Success and Error Messages */
 .success-message {
   margin-top: 1rem;
@@ -140,6 +171,36 @@
   text-decoration: underline;
 }
 
+/* OTP Inputs Container */
+.otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+
+.otp-input {
+  width: 50px;
+  height: 50px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  border: 2px solid #d1d5db;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.otp-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.otp-input:disabled {
+  background-color: #f3f4f6;
+  cursor: not-allowed;
+}
+
 /* Responsive adjustments */
 @media (max-width: 640px) {
   .auth-card {
@@ -153,4 +214,14 @@
   .auth-form {
     padding: 1rem 1.5rem 1.5rem;
   }
-} 
+  
+  .otp-inputs {
+    gap: 0.25rem;
+  }
+  
+  .otp-input {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+}
