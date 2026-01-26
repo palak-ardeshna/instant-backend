@@ -10,6 +10,7 @@ This project consists of two main components:
    - Create and manage multiple backend instances
    - Generate API modules with CRUD operations
    - Export backends as standalone applications
+   - User registration with email verification via OTP
 
 2. **User Backends** - Dynamically generated backend applications that:
    - Have their own database configurations
@@ -154,6 +155,12 @@ sequenceDiagram
 - **Cross-Platform Support**: Works on Windows, macOS, and Linux
 - **RESTful API**: Standard CRUD operations for all modules
 
+### OTP Verification System
+- **Email Verification**: New users must verify their email with a 45-second OTP
+- **Secure Token Generation**: Random 6-digit OTPs with automatic expiry
+- **SMTP Integration**: Configurable email service for sending OTPs
+- **Resend Functionality**: Users can request a new OTP if needed
+
 ## 🛠️ Tech Stack
 
 - **Backend**: Node.js, Express.js
@@ -261,8 +268,10 @@ npm run dev
 ## 🔄 API Endpoints
 
 ### Main Backend
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login
+- `POST /api/auth/register` - Register a new user (initiates OTP verification)
+- `POST /api/auth/login` - Login (requires email verification)
+- `POST /api/auth/verify-otp` - Verify email with OTP
+- `POST /api/auth/resend-otp` - Resend OTP to email
 - `GET /api/backends` - Get all backends
 - `POST /api/backends` - Create a new backend
 - `GET /api/backends/:id` - Get a backend by ID

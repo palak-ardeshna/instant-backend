@@ -20,7 +20,34 @@ export const authApi = createApi({
         body,
       }),
     }),
+    verifyOTP: builder.mutation({
+      query: ({ otp }) => ({
+        url: '/auth/verify-otp',
+        method: 'POST',
+        body: { otp },
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('tempToken')}`
+        }
+      }),
+    }),
+    resendOTP: builder.mutation({
+      query: (body) => ({
+        url: '/auth/resend-otp',
+        method: 'POST',
+        body,
+      }),
+    }),
+    googleAuth: builder.mutation({
+      query: (body) => ({
+        url: '/auth/google-auth',
+        method: 'POST',
+        body: {}, // Send empty body since token is in header
+        headers: {
+          'Authorization': `Bearer ${body.token}`
+        }
+      }),
+    }),
   }),
 });
 
-export const { useRegisterMutation, useLoginMutation } = authApi; 
+export const { useRegisterMutation, useLoginMutation, useVerifyOTPMutation, useResendOTPMutation, useGoogleAuthMutation } = authApi;

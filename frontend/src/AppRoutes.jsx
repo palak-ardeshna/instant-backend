@@ -6,6 +6,7 @@ import ApiGenerator from './pages/ApiGenerator';
 import Users from './pages/Users';
 import Register from './features/auth/Register';
 import Login from './features/auth/Login';
+import OTPVerification from './features/auth/OTPVerification';
 import UserBackends from './pages/UserBackends';
 import BackendDetail from './pages/BackendDetail';
 
@@ -55,12 +56,13 @@ export default function AppRoutes() {
     }
   }, [location.pathname, token]);
 
-  // If not authenticated, only show Register or Login
+  // If not authenticated, only show Register, Login, or OTP Verification
   if (!token) {
     return (
       <Routes>
-        <Route path="/register" element={<Register onSuccess={handleRegisterSuccess} />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login onSuccess={handleLoginSuccess} />} />
+        <Route path="/verify-otp" element={<OTPVerification />} />
         <Route path="*" element={<Navigate to="/register" replace />} />
       </Routes>
     );
