@@ -1,0 +1,42 @@
+.main-footer {
+    padding: 1.5rem 2rem;
+    background: transparent;
+    width: 100%;
+    margin-top: auto;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-card);
+    backdrop-filter: var(--glass);
+    -webkit-backdrop-filter: var(--glass);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    box-shadow: var(--shadow-premium);
+}
+
+.brand-highlight {
+    color: var(--primary);
+    font-weight: 700;
+    text-transform: lowercase;
+    filter: drop-shadow(0 0 5px var(--primary-glow));
+}
+
+.footer-version {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+    }
+}

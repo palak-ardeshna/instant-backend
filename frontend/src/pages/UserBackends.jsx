@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { 
+import {
   useGetUserBackendsQuery,
   useCreateBackendMutation,
   useDeleteBackendMutation,
@@ -33,17 +33,17 @@ export default function UserBackends() {
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
-  
+
   const { data: backendsData, isLoading, refetch } = useGetUserBackendsQuery();
   const [createBackend, { isLoading: isCreating }] = useCreateBackendMutation();
   const [deleteBackend, { isLoading: isDeleting }] = useDeleteBackendMutation();
   const [exportBackend, { isLoading: isExporting }] = useLazyExportBackendQuery();
-  
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
-  
+
   const handleDbConfigChange = (e) => {
     const { name, value } = e.target;
     setFormData({
@@ -54,10 +54,10 @@ export default function UserBackends() {
       },
     });
   };
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       await createBackend(formData).unwrap();
       setMessage('Backend created successfully!');
@@ -81,7 +81,7 @@ export default function UserBackends() {
       setMessageType('error');
     }
   };
-  
+
   const handleDeleteBackend = async (backendId) => {
     try {
       await deleteBackend(backendId).unwrap();
@@ -94,11 +94,11 @@ export default function UserBackends() {
       setMessageType('error');
     }
   };
-  
+
   const handleExportBackend = async (backendId, backendName) => {
     try {
       const result = await exportBackend(backendId);
-      
+
       if (result.data) {
         // Create a download link
         const url = window.URL.createObjectURL(result.data);
@@ -115,7 +115,7 @@ export default function UserBackends() {
       setMessageType('error');
     }
   };
-  
+
   return (
     <div className="user-backends-container">
       <div className="user-backends-inner">
@@ -123,7 +123,7 @@ export default function UserBackends() {
           <h1>My Backends</h1>
           <p>Create and manage your backend APIs</p>
         </div>
-        
+
         <div className="action-bar">
           <button
             className="create-backend-button"
@@ -132,7 +132,7 @@ export default function UserBackends() {
             {showCreateForm ? 'Cancel' : <><FaPlus /> Create New Backend</>}
           </button>
         </div>
-        
+
         {showCreateForm && (
           <div className="backend-form-card">
             <h2>Create New Backend</h2>
@@ -148,7 +148,7 @@ export default function UserBackends() {
                   required
                 />
               </div>
-              
+
               <div className="form-group">
                 <label htmlFor="description">Description:</label>
                 <textarea
@@ -160,7 +160,7 @@ export default function UserBackends() {
                   rows={3}
                 />
               </div>
-              
+
               <div className="form-group">
                 <label htmlFor="dbType">Database Type:</label>
                 <select
@@ -176,10 +176,10 @@ export default function UserBackends() {
                   ))}
                 </select>
               </div>
-              
+
               <div className="form-section">
                 <h3>Database Configuration</h3>
-                
+
                 <div className="form-group">
                   <label htmlFor="host">Host:</label>
                   <input
@@ -190,7 +190,7 @@ export default function UserBackends() {
                     placeholder="localhost"
                   />
                 </div>
-                
+
                 <div className="form-group">
                   <label htmlFor="port">Port:</label>
                   <input
@@ -202,7 +202,7 @@ export default function UserBackends() {
                     placeholder="3306"
                   />
                 </div>
-                
+
                 <div className="form-group">
                   <label htmlFor="database">Database Name:</label>
                   <input
@@ -213,7 +213,7 @@ export default function UserBackends() {
                     placeholder="my_database"
                   />
                 </div>
-                
+
                 <div className="form-group">
                   <label htmlFor="username">Username:</label>
                   <input
@@ -224,7 +224,7 @@ export default function UserBackends() {
                     placeholder="root"
                   />
                 </div>
-                
+
                 <div className="form-group">
                   <label htmlFor="password">Password:</label>
                   <input
@@ -237,7 +237,7 @@ export default function UserBackends() {
                   />
                 </div>
               </div>
-              
+
               <button
                 type="submit"
                 className="create-button"
@@ -252,13 +252,13 @@ export default function UserBackends() {
             </form>
           </div>
         )}
-        
+
         {message && (
           <div className={`message ${messageType}`}>
             {message}
           </div>
         )}
-        
+
         <div className="backends-grid">
           {isLoading ? (
             <div className="loading">Loading backends...</div>
@@ -269,11 +269,11 @@ export default function UserBackends() {
                   <h3>{backend.name}</h3>
                   <span className="db-badge">{backend.dbType}</span>
                 </div>
-                
+
                 <p className="backend-description">
                   {backend.description || 'No description provided'}
                 </p>
-                
+
                 <div className="backend-stats">
                   <div className="stat">
                     <span className="stat-label">Modules:</span>
@@ -288,7 +288,7 @@ export default function UserBackends() {
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="backend-actions">
                   <Link
                     to={`/backends/${backend.id}`}
@@ -296,7 +296,7 @@ export default function UserBackends() {
                   >
                     <FaCog /> Manage
                   </Link>
-                  
+
                   <button
                     className="action-button export-button"
                     onClick={() => handleExportBackend(backend.id, backend.name)}
@@ -304,7 +304,7 @@ export default function UserBackends() {
                   >
                     <FaDownload /> Export
                   </button>
-                  
+
                   {deleteConfirm === backend.id ? (
                     <>
                       <button
@@ -334,10 +334,12 @@ export default function UserBackends() {
               </div>
             ))
           ) : (
-            <div className="empty-state">
-              <FaCode size={48} />
-              <p>No backends created yet.</p>
-              <p>Click the "Create New Backend" button to get started.</p>
+            <div className="empty-state-premium">
+              <div className="empty-icon-wrapper">
+                <FaCode />
+              </div>
+              <p className="empty-title">No backends created yet.</p>
+              <p className="empty-subtitle">Click the "Create New Backend" button to jumpstart your engine.</p>
             </div>
           )}
         </div>

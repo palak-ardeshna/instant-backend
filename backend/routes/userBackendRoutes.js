@@ -1,15 +1,16 @@
 import express from 'express';
-import { 
-  getUserBackends, 
-  getBackendById, 
-  createBackend, 
-  updateBackend, 
-  deleteBackend, 
+import {
+  getUserBackends,
+  getBackendById,
+  createBackend,
+  updateBackend,
+  deleteBackend,
   generateModuleForBackend,
   exportBackend,
   migrateToUltraMinimal,
   deleteModuleFromBackend,
-  updateModuleInBackend
+  updateModuleInBackend,
+  getDashboardStats
 } from '../controllers/userBackendController.js';
 import { authMiddleware, adminMiddleware } from '../middleware/authMiddleware.js';
 
@@ -20,6 +21,9 @@ router.use(authMiddleware);
 
 // Get all backends for current user
 router.get('/', getUserBackends);
+
+// Get dashboard statistics
+router.get('/stats/overview', getDashboardStats);
 
 // Get a specific backend by ID
 router.get('/:backendId', getBackendById);

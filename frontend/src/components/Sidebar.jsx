@@ -1,57 +1,67 @@
 import { NavLink } from 'react-router-dom';
-import { 
-  FaHome, 
-  FaCode, 
-  FaUsers, 
-  FaBoxes, 
-  FaTags, 
-  FaCog, 
-  FaChartBar,
+import {
+  FaHome,
+  FaCode,
+  FaUsers,
+  FaCog,
   FaSignOutAlt,
-  FaServer
+  FaServer,
+  FaTrophy
 } from 'react-icons/fa';
 import ProfileAvatar from './ProfileAvatar';
 import './Sidebar.css';
 
 export default function Sidebar({ user, onLogout }) {
-  // Define menu items based on user role
+  // Simplified logic for gamification (mocking XP/Level)
+  const userLevel = 5;
+  const xpProgress = 65; // 65% to next level
+
   const getMenuItems = () => {
-    // Common menu items for all users
     const commonItems = [
       { path: '/dashboard', icon: <FaHome />, label: 'Dashboard' },
       { path: '/backends', icon: <FaServer />, label: 'My Backends' },
     ];
-    
-    // Admin-only menu items
+
     const adminItems = [
       { path: '/api-generator', icon: <FaCode />, label: 'API Generator' },
       { path: '/users', icon: <FaUsers />, label: 'Users' },
       { path: '/settings', icon: <FaCog />, label: 'Settings' },
     ];
-    
-    // Return all items for admin, only common items for regular users
+
     return user?.isAdmin ? [...commonItems, ...adminItems] : commonItems;
   };
 
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        {user ? (
-          <div className="sidebar-user">
-            <ProfileAvatar user={user} size={40} />
-            <span className="sidebar-username">{user.name || user.username}</span>
-          </div>
-        ) : (
-          <h1>Welcome</h1>
-        )}
+        <div className="sidebar-logo">
+          <FaCode className="logo-icon" />
+          <span className="logo-text">BACK-GEN</span>
+        </div>
       </div>
-      
+
+      <div className="level-card">
+        <div className="level-badge">
+          <FaTrophy />
+          <span>Lvl {userLevel}</span>
+        </div>
+        <div className="xp-container">
+          <div className="xp-label">
+            <span>Developer XP</span>
+            <span>{xpProgress}%</span>
+          </div>
+          <div className="xp-bar">
+            <div className="xp-progress" style={{ width: `${xpProgress}%` }}></div>
+          </div>
+        </div>
+      </div>
+
       <nav className="sidebar-nav">
         {getMenuItems().map((item) => (
-          <NavLink 
+          <NavLink
             key={item.path}
             to={item.path}
-            className={({ isActive }) => 
+            className={({ isActive }) =>
               isActive ? 'sidebar-link active' : 'sidebar-link'
             }
           >
@@ -60,15 +70,20 @@ export default function Sidebar({ user, onLogout }) {
           </NavLink>
         ))}
       </nav>
-      
+
       <div className="sidebar-footer">
+        <div className="sidebar-user-mini">
+          <ProfileAvatar user={user} size={32} />
+          <div className="user-text">
+            <span className="username">{user?.username}</span>
+            <span className="role">{user?.isAdmin ? 'Arch-Admin' : 'Developer'}</span>
+          </div>
+        </div>
         {onLogout && (
-          <button className="logout-button" onClick={onLogout}>
+          <button className="logout-btn-minimal" onClick={onLogout} title="Logout">
             <FaSignOutAlt />
-            <span>Logout</span>
           </button>
         )}
-        <div className="sidebar-version">v1.0.0</div>
       </div>
     </aside>
   );

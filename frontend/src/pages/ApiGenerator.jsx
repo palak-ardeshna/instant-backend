@@ -42,7 +42,7 @@ export default function ApiGenerator() {
   const [generateModule, { isLoading }] = useGenerateModuleMutation();
   const [deleteModule, { isLoading: isDeleting }] = useDeleteModuleMutation();
   const { data: modulesData, refetch } = useGetModulesQuery();
-  
+
   // Get user from localStorage
   const userString = localStorage.getItem('user');
   const user = userString ? JSON.parse(userString) : null;
@@ -52,7 +52,7 @@ export default function ApiGenerator() {
   };
 
   const addField = () => setFields([...fields, { name: '', type: 'String', unique: false }]);
-  
+
   const removeField = (idx) => {
     if (fields.length > 1) {
       setFields(fields.filter((_, i) => i !== idx));
@@ -63,26 +63,26 @@ export default function ApiGenerator() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validate form
     if (!moduleName.trim()) {
       setMessage('Module name is required');
       setMessageType('error');
       return;
     }
-    
+
     if (fields.some(f => !f.name.trim())) {
       setMessage('All fields must have a name');
       setMessageType('error');
       return;
     }
-    
+
     if (!Object.values(apis).some(v => v)) {
       setMessage('At least one API must be selected');
       setMessageType('error');
       return;
     }
-    
+
     setMessage('');
     try {
       await generateModule({ moduleName, fields, apis }).unwrap();
@@ -117,7 +117,7 @@ export default function ApiGenerator() {
     if (typeof fields === 'string') try { return JSON.parse(fields); } catch { return []; }
     return [];
   };
-  
+
   const parseApis = (apis) => {
     if (typeof apis === 'object') return apis;
     if (typeof apis === 'string') try { return JSON.parse(apis); } catch { return {}; }
@@ -143,7 +143,7 @@ export default function ApiGenerator() {
     const obj = sampleBody(fields);
     return isArray ? [obj] : obj;
   };
-  
+
   // Render modules list
   const renderModulesList = () => {
     if (!modulesData || !modulesData.data || !modulesData.data.modules || modulesData.data.modules.length === 0) {
@@ -174,7 +174,7 @@ export default function ApiGenerator() {
               const moduleApis = parseApis(module.apis);
               const isOpen = expanded === module.moduleName;
               const isConfirmingDelete = deleteConfirm === module.moduleName;
-              
+
               return (
                 <React.Fragment key={module.id || module.moduleName}>
                   <tr className={isOpen ? 'expanded-row' : ''}>
@@ -196,8 +196,8 @@ export default function ApiGenerator() {
                     <td>
                       <div className="api-method-chips">
                         {Object.entries(moduleApis).filter(([k, v]) => v).map(([k]) => (
-                          <span 
-                            key={k} 
+                          <span
+                            key={k}
                             className="api-method-chip"
                             style={{ backgroundColor: API_LABELS[k].color }}
                           >
@@ -219,23 +219,23 @@ export default function ApiGenerator() {
                     )}
                     <td>
                       <div className="action-buttons">
-                        <button 
+                        <button
                           className="action-button view-button"
                           onClick={() => setExpanded(isOpen ? null : module.moduleName)}
                         >
                           <FaEye /> {isOpen ? 'Hide' : 'View'}
                         </button>
-                        
+
                         {isConfirmingDelete ? (
                           <>
-                            <button 
+                            <button
                               className="action-button delete-confirm-button"
                               onClick={() => handleDeleteModule(module.moduleName)}
                               disabled={isDeleting}
                             >
                               {isDeleting ? 'Deleting...' : 'Confirm Delete'}
                             </button>
-                            <button 
+                            <button
                               className="action-button cancel-button"
                               onClick={() => setDeleteConfirm(null)}
                               disabled={isDeleting}
@@ -244,7 +244,7 @@ export default function ApiGenerator() {
                             </button>
                           </>
                         ) : (
-                          <button 
+                          <button
                             className="action-button delete-button"
                             onClick={() => setDeleteConfirm(module.moduleName)}
                           >
@@ -262,7 +262,7 @@ export default function ApiGenerator() {
                           <div className="api-endpoints-list">
                             {Object.entries(moduleApis).filter(([k, v]) => v).map(([k]) => (
                               <div key={k} className="api-endpoint-block">
-                                <div 
+                                <div
                                   className="api-endpoint-method"
                                   style={{ backgroundColor: API_LABELS[k].color }}
                                 >
@@ -288,8 +288,8 @@ export default function ApiGenerator() {
                                 </div>
                                 <pre className="api-endpoint-json">{JSON.stringify(
                                   k === 'get' ? sampleResponse(moduleFields, true)
-                                  : k === 'getById' || k === 'post' || k === 'put' ? sampleResponse(moduleFields, false)
-                                  : { message: `${module.moduleName} deleted successfully` },
+                                    : k === 'getById' || k === 'post' || k === 'put' ? sampleResponse(moduleFields, false)
+                                      : { message: `${module.moduleName} deleted successfully` },
                                   null, 2
                                 )}</pre>
                               </div>
@@ -312,25 +312,25 @@ export default function ApiGenerator() {
     <div className="api-generator-container">
       <div className="api-generator-inner">
         <div className="page-header">
-          <h1>API Generator</h1>
+          <h1>API Generator [Premium]</h1>
           <p>Generate RESTful APIs with a few clicks</p>
         </div>
-        
+
         <div className="api-generator-card">
           <h2>Create New Module</h2>
-          
+
           <form onSubmit={handleSubmit} className="api-generator-form">
             <div className="form-group">
               <label htmlFor="moduleName">Module Name:</label>
-              <input 
+              <input
                 id="moduleName"
-                value={moduleName} 
-                onChange={e => setModuleName(e.target.value)} 
+                value={moduleName}
+                onChange={e => setModuleName(e.target.value)}
                 placeholder="Enter module name (e.g. Product, User, Order)"
-                required 
+                required
               />
             </div>
-            
+
             <div className="form-section">
               <h3>Fields</h3>
               <div className="fields-container">
@@ -355,12 +355,12 @@ export default function ApiGenerator() {
                         type="checkbox"
                         checked={field.unique}
                         onChange={e => handleFieldChange(idx, 'unique', e.target.checked)}
-                      /> 
+                      />
                       <span>Unique</span>
                     </label>
-                    <button 
-                      type="button" 
-                      onClick={() => removeField(idx)} 
+                    <button
+                      type="button"
+                      onClick={() => removeField(idx)}
                       className="icon-button remove-button"
                       disabled={fields.length <= 1}
                     >
@@ -373,17 +373,17 @@ export default function ApiGenerator() {
                 <FaPlus /> Add Field
               </button>
             </div>
-            
+
             <div className="form-section">
               <h3>APIs to Generate</h3>
               <div className="api-options">
                 {Object.entries(DEFAULT_APIS).map(([key, _]) => (
                   <div key={key} className="api-option">
                     <label className="checkbox-label">
-                      <input 
-                        type="checkbox" 
-                        checked={apis[key]} 
-                        onChange={() => handleApiChange(key)} 
+                      <input
+                        type="checkbox"
+                        checked={apis[key]}
+                        onChange={() => handleApiChange(key)}
                       />
                       <span className="api-method" style={{ backgroundColor: API_LABELS[key].color }}>
                         {API_LABELS[key].method}
@@ -394,10 +394,10 @@ export default function ApiGenerator() {
                 ))}
               </div>
             </div>
-            
-            <button 
-              type="submit" 
-              className="generate-button" 
+
+            <button
+              type="submit"
+              className="generate-button"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -406,7 +406,7 @@ export default function ApiGenerator() {
                 <>Generate Module & APIs <FaCode /></>
               )}
             </button>
-            
+
             {message && (
               <div className={`message ${messageType}`}>
                 {messageType === 'success' ? <FaCheck /> : null}
@@ -415,7 +415,7 @@ export default function ApiGenerator() {
             )}
           </form>
         </div>
-        
+
         <div className="api-generator-card">
           <div className="card-header">
             <h2>Generated Modules</h2>
@@ -423,7 +423,7 @@ export default function ApiGenerator() {
               Refresh
             </button>
           </div>
-          
+
           {renderModulesList()}
         </div>
       </div>

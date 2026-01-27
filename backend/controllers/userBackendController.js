@@ -25,17 +25,17 @@ const getBackendDir = async (userId, backendName) => {
     if (!user) {
       throw new Error('User not found');
     }
-    
+
     // Create sanitized folder names
     const safeUsername = user.username.toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeBackendName = backendName.toLowerCase().replace(/[^a-z0-9]/g, '_');
-    
+
     // Create user directory if it doesn't exist
     const userDir = path.join(USER_BACKENDS_DIR, safeUsername);
     if (!fs.existsSync(userDir)) {
       fs.mkdirSync(userDir, { recursive: true });
     }
-    
+
     // Return path to backend directory
     return path.join(userDir, safeBackendName);
   } catch (error) {
@@ -53,30 +53,30 @@ const isEssentialFile = (filePath) => {
     '.env',
     'config/db.js'
   ];
-  
+
   const essentialDirs = [
     'models',
     'config'
   ];
-  
+
   // Check if it's an essential file
   if (essentialFiles.some(file => filePath.endsWith(file))) {
     return true;
   }
-  
+
   // Check if it's in an essential directory but only keep model definitions
   for (const dir of essentialDirs) {
     if (filePath.includes(`/${dir}/`) && filePath.endsWith('.js')) {
       // For models directory, only keep model definitions
       if (dir === 'models') {
-        return !filePath.includes('node_modules') && 
-               (filePath.endsWith('BaseModel.js') || 
-                !filePath.includes('index.js'));
+        return !filePath.includes('node_modules') &&
+          (filePath.endsWith('BaseModel.js') ||
+            !filePath.includes('index.js'));
       }
       return true;
     }
   }
-  
+
   return false;
 };
 
@@ -84,7 +84,7 @@ const isEssentialFile = (filePath) => {
 const createUltraMinimalBackend = async (backendDir, name, description, dbType, dbConfig, userId) => {
   // Create directory
   fs.mkdirSync(backendDir, { recursive: true });
-  
+
   // Store all configuration in a single JSON file
   const backendConfig = {
     name,
@@ -98,7 +98,7 @@ const createUltraMinimalBackend = async (backendDir, name, description, dbType, 
     updatedAt: new Date().toISOString(),
     settings: {}
   };
-  
+
   // Save the configuration
   fs.writeFileSync(
     path.join(backendDir, 'backend-config.json'),
@@ -117,15 +117,15 @@ const generateCompleteBackend = async (backendDir, tempDir, backend) => {
     'utils',
     'config',
   ];
-  
+
   dirs.forEach(dir => {
     fs.mkdirSync(path.join(tempDir, dir), { recursive: true });
   });
-  
+
   // Check if we're using the ultra-minimal format
   const configPath = path.join(backendDir, 'backend-config.json');
   let backendConfig;
-  
+
   if (fs.existsSync(configPath)) {
     // Read the single configuration file
     backendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
@@ -140,7 +140,7 @@ const generateCompleteBackend = async (backendDir, tempDir, backend) => {
       generatedModules: backend.generatedModules
     };
   }
-  
+
   // Parse dbConfig if it's a string
   let dbConfig = backendConfig.dbConfig;
   if (typeof dbConfig === 'string') {
@@ -151,18 +151,18 @@ const generateCompleteBackend = async (backendDir, tempDir, backend) => {
       dbConfig = {};
     }
   }
-  
+
   // Create modules.json and generatedModules.json in the temp directory
   fs.writeFileSync(
     path.join(tempDir, 'modules.json'),
     JSON.stringify(backendConfig.modules || {}, null, 2)
   );
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'generatedModules.json'),
     JSON.stringify(backendConfig.generatedModules || { generated: [] }, null, 2)
   );
-  
+
   // Generate a random JWT token
   const generateRandomToken = () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -172,9 +172,9 @@ const generateCompleteBackend = async (backendDir, tempDir, backend) => {
     }
     return token;
   };
-  
+
   const jwtToken = generateRandomToken();
-  
+
   // Create .env file
   const envContent = `PORT=5000
 DB_HOST=${dbConfig?.host || 'localhost'}
@@ -183,9 +183,9 @@ DB_PASSWORD=${dbConfig?.password || ''}
 DB_NAME=${dbConfig?.database || backendConfig.name.toLowerCase().replace(/\s+/g, '_')}
 JWT_SECRET=${jwtToken}
 `;
-  
+
   fs.writeFileSync(path.join(tempDir, '.env'), envContent);
-  
+
   // Create package.json
   const packageJson = {
     name: backendConfig.name.toLowerCase().replace(/\s+/g, '-'),
@@ -211,12 +211,12 @@ JWT_SECRET=${jwtToken}
       'nodemon': '^3.0.1',
     },
   };
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'package.json'),
     JSON.stringify(packageJson, null, 2)
   );
-  
+
   // Create db.js config
   const dbConfigContent = `import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
@@ -246,30 +246,30 @@ const connectDB = async () => {
 
 export { sequelize, connectDB };
 `;
-  
+
   fs.mkdirSync(path.join(tempDir, 'config'), { recursive: true });
   fs.writeFileSync(
     path.join(tempDir, 'config', 'db.js'),
     dbConfigContent
   );
-  
+
   // Create utility files
   const utilsFiles = [
     'generateId.js',
     'pagination.js',
     'responseHandler.js',
   ];
-  
+
   fs.mkdirSync(path.join(tempDir, 'utils'), { recursive: true });
   utilsFiles.forEach(file => {
     const sourcePath = path.join(process.cwd(), 'utils', file);
     const destPath = path.join(tempDir, 'utils', file);
-    
+
     if (fs.existsSync(sourcePath)) {
       fs.copyFileSync(sourcePath, destPath);
     }
   });
-  
+
   // Create BaseModel.js
   fs.mkdirSync(path.join(tempDir, 'models'), { recursive: true });
   const baseModelContent = `
@@ -291,12 +291,12 @@ export const getBaseFields = () => ({
   },
 });
 `;
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'models', 'BaseModel.js'),
     baseModelContent
   );
-  
+
   // Generate models/index.js to centrally export all models
   const modelIndexContent = `// Auto-generated models index file
 import { sequelize } from '../config/db.js';
@@ -319,12 +319,12 @@ export const syncModels = async () => {
   }
 };
 `;
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'models', 'index.js'),
     modelIndexContent
   );
-  
+
   // Create routes/index.js to centrally export all routes
   const routesIndexContent = `// Auto-generated routes index file
 import express from 'express';
@@ -337,12 +337,12 @@ ${generatedModules.map(moduleName => `router.use('/${moduleName.toLowerCase()}',
 
 export default router;
 `;
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'routes', 'index.js'),
     routesIndexContent
   );
-  
+
   // Create index.js
   const indexContent = `import express from 'express';
 import cors from 'cors';
@@ -402,31 +402,31 @@ const startServer = async () => {
 
 startServer();
 `;
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'index.js'),
     indexContent
   );
-  
+
   // Copy generateCrud.js
   const generateCrudContent = fs.readFileSync(
     path.join(process.cwd(), 'generateCrud.js'),
     'utf-8'
   );
-  
+
   fs.writeFileSync(
     path.join(tempDir, 'generateCrud.js'),
     generateCrudContent
   );
-  
+
   // Generate model files based on modules
   const generatedModules = backendConfig.generatedModules?.generated || [];
   const modules = backendConfig.modules || {};
-  
+
   for (const moduleName of generatedModules) {
     const moduleConfig = modules[moduleName];
     if (!moduleConfig) continue;
-    
+
     // Generate model file
     const modelFields = Object.entries(moduleConfig.fields || {})
       .map(([field, def]) => {
@@ -438,7 +438,7 @@ startServer();
         return `  ${field}: { type: ${dataType}${extra} }`;
       })
       .join(',\n');
-    
+
     const modelContent = `import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/db.js';
 import { getBaseFields } from './BaseModel.js';
@@ -450,13 +450,13 @@ ${modelFields}
 
 export default ${moduleName};
 `;
-    
+
     fs.writeFileSync(
       path.join(tempDir, 'models', `${moduleName}.js`),
       modelContent
     );
   }
-  
+
   // Run the generator script to create controllers and routes
   if (generatedModules.length > 0) {
     try {
@@ -476,7 +476,7 @@ export default ${moduleName};
       console.error('Error executing generator script:', error);
     }
   }
-  
+
   return tempDir;
 };
 
@@ -522,19 +522,19 @@ const moduleSchema = Joi.object({
 export const getUserBackends = async (req, res) => {
   try {
     const { limit, offset, page } = getPagination(req.query);
-    
+
     // Filter by user ID
-    const whereCondition = req.user.isAdmin 
-      ? {} 
+    const whereCondition = req.user.isAdmin
+      ? {}
       : { userId: req.user.id };
-    
+
     const { count, rows: backends } = await UserBackend.findAndCountAll({
       where: whereCondition,
       limit,
       offset,
       order: [['createdAt', 'DESC']],
     });
-    
+
     sendSuccess(res, {
       message: 'Backends fetched successfully',
       data: {
@@ -555,24 +555,24 @@ export const getUserBackends = async (req, res) => {
 export const getBackendById = async (req, res) => {
   try {
     const { backendId } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     // Synchronize database with file system
     await syncBackendWithFileSystem(backend);
-    
+
     sendSuccess(res, {
       message: 'Backend fetched successfully',
       data: backend,
@@ -587,18 +587,18 @@ export const getBackendById = async (req, res) => {
 const syncBackendWithFileSystem = async (backend) => {
   try {
     const backendDir = await getBackendDir(backend.userId, backend.name);
-    
+
     // Check if backend directory exists
     if (!fs.existsSync(backendDir)) {
       return;
     }
-    
+
     // Check if we're using the ultra-minimal format
     const configPath = path.join(backendDir, 'backend-config.json');
     if (fs.existsSync(configPath)) {
       // Read the single configuration file
       const backendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-      
+
       // Update backend in database
       backend.modules = backendConfig.modules || {};
       backend.generatedModules = backendConfig.generatedModules || { generated: [] };
@@ -607,24 +607,24 @@ const syncBackendWithFileSystem = async (backend) => {
       // Legacy format - read separate files
       const modulesPath = path.join(backendDir, 'modules.json');
       const generatedModulesPath = path.join(backendDir, 'generatedModules.json');
-      
+
       let modules = {};
       let generatedModules = { generated: [] };
-      
+
       if (fs.existsSync(modulesPath)) {
         modules = JSON.parse(fs.readFileSync(modulesPath, 'utf-8'));
       }
-      
+
       if (fs.existsSync(generatedModulesPath)) {
         generatedModules = JSON.parse(fs.readFileSync(generatedModulesPath, 'utf-8'));
       }
-      
+
       // Update backend in database
       backend.modules = modules;
       backend.generatedModules = generatedModules;
       await backend.save();
     }
-    
+
     return backend;
   } catch (error) {
     console.error('Error synchronizing backend with file system:', error);
@@ -640,7 +640,7 @@ const optimizeBackendStorage = async (backendDir, activeModules) => {
     if (fs.existsSync(modelsDir)) {
       const modelFiles = fs.readdirSync(modelsDir)
         .filter(file => file.endsWith('.js') && file !== 'BaseModel.js');
-      
+
       // Remove model files that aren't in active modules
       for (const file of modelFiles) {
         const moduleName = file.replace('.js', '');
@@ -650,13 +650,13 @@ const optimizeBackendStorage = async (backendDir, activeModules) => {
         }
       }
     }
-    
+
     // Clean up controllers directory
     const controllersDir = path.join(backendDir, 'controllers');
     if (fs.existsSync(controllersDir)) {
       const controllerFiles = fs.readdirSync(controllersDir)
         .filter(file => file.endsWith('Controller.js'));
-      
+
       // Remove controller files that aren't in active modules
       for (const file of controllerFiles) {
         const moduleName = file.replace('Controller.js', '');
@@ -666,13 +666,13 @@ const optimizeBackendStorage = async (backendDir, activeModules) => {
         }
       }
     }
-    
+
     // Clean up routes directory
     const routesDir = path.join(backendDir, 'routes');
     if (fs.existsSync(routesDir)) {
       const routeFiles = fs.readdirSync(routesDir)
         .filter(file => file.endsWith('Routes.js') && file !== 'index.js' && file !== 'commonCrudRoutes.js');
-      
+
       // Remove route files that aren't in active modules
       for (const file of routeFiles) {
         const moduleName = file.replace('Routes.js', '');
@@ -691,17 +691,17 @@ const optimizeBackendStorage = async (backendDir, activeModules) => {
 export const createBackend = async (req, res) => {
   try {
     const { error, value } = backendSchema.validate(req.body);
-    
+
     if (error) {
-      return sendError(res, { 
-        status: 400, 
-        message: 'Invalid input', 
-        error: error.message 
+      return sendError(res, {
+        status: 400,
+        message: 'Invalid input',
+        error: error.message
       });
     }
-    
+
     const { name, description, dbType, dbConfig, settings } = value;
-    
+
     // Create backend in database
     const backend = await UserBackend.create({
       name,
@@ -711,11 +711,11 @@ export const createBackend = async (req, res) => {
       settings,
       userId: req.user.id,
     });
-    
+
     // Create directory for this backend with ultra-minimal configuration
     const backendDir = await getBackendDir(req.user.id, name);
     await createUltraMinimalBackend(backendDir, name, description, dbType, dbConfig, req.user.id);
-    
+
     sendSuccess(res, {
       status: 201,
       message: 'Backend created successfully',
@@ -731,50 +731,50 @@ export const createBackend = async (req, res) => {
 export const updateBackend = async (req, res) => {
   try {
     const { backendId } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     const { error, value } = backendSchema.validate(req.body);
-    
+
     if (error) {
-      return sendError(res, { 
-        status: 400, 
-        message: 'Invalid input', 
-        error: error.message 
+      return sendError(res, {
+        status: 400,
+        message: 'Invalid input',
+        error: error.message
       });
     }
-    
+
     const { name, description, dbType, dbConfig, settings } = value;
-    
+
     // Check if name changed, if so, we need to move the directory
     const oldBackendDir = await getBackendDir(backend.userId, backend.name);
     const newBackendDir = await getBackendDir(backend.userId, name);
-    
+
     if (backend.name !== name && fs.existsSync(oldBackendDir)) {
       // Ensure parent directory exists
       const parentDir = path.dirname(newBackendDir);
       if (!fs.existsSync(parentDir)) {
         fs.mkdirSync(parentDir, { recursive: true });
       }
-      
+
       // Move directory if name changed
       if (fs.existsSync(oldBackendDir) && !fs.existsSync(newBackendDir)) {
         fs.renameSync(oldBackendDir, newBackendDir);
       }
     }
-    
+
     // Update backend in database
     await backend.update({
       name,
@@ -783,7 +783,7 @@ export const updateBackend = async (req, res) => {
       dbConfig: JSON.stringify(dbConfig),
       settings,
     });
-    
+
     // Generate a random 32-character JWT token
     const generateRandomToken = () => {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -793,9 +793,9 @@ export const updateBackend = async (req, res) => {
       }
       return token;
     };
-    
+
     const jwtToken = generateRandomToken();
-    
+
     // Update .env file
     const backendDir = await getBackendDir(backend.userId, backend.name);
     const envContent = `PORT=5000
@@ -805,9 +805,9 @@ DB_PASSWORD=${dbConfig?.password || ''}
 DB_NAME=${dbConfig?.database || name.toLowerCase().replace(/\s+/g, '_')}
 JWT_SECRET=${jwtToken}
 `;
-    
+
     fs.writeFileSync(path.join(backendDir, '.env'), envContent);
-    
+
     // Update db.js config
     const dbConfigContent = `import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
@@ -837,12 +837,12 @@ const connectDB = async () => {
 
 export { sequelize, connectDB };
 `;
-    
+
     fs.writeFileSync(
       path.join(backendDir, 'config', 'db.js'),
       dbConfigContent
     );
-    
+
     // Update index.js
     const indexContent = `import express from 'express';
 import cors from 'cors';
@@ -925,12 +925,12 @@ const startServer = async () => {
 
 startServer();
 `;
-    
+
     fs.writeFileSync(
       path.join(backendDir, 'index.js'),
       indexContent
     );
-    
+
     sendSuccess(res, {
       message: 'Backend updated successfully',
       data: backend,
@@ -945,30 +945,30 @@ startServer();
 export const deleteBackend = async (req, res) => {
   try {
     const { backendId } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     // Delete backend directory
     const backendDir = await getBackendDir(backend.userId, backend.name);
     if (fs.existsSync(backendDir)) {
       fs.rmSync(backendDir, { recursive: true, force: true });
     }
-    
+
     // Delete backend from database
     await backend.destroy();
-    
+
     sendSuccess(res, {
       message: 'Backend deleted successfully',
     });
@@ -982,52 +982,52 @@ export const deleteBackend = async (req, res) => {
 export const generateModuleForBackend = async (req, res) => {
   try {
     const { backendId } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     // Synchronize database with file system before checking if module exists
     await syncBackendWithFileSystem(backend);
-    
+
     const { error, value } = moduleSchema.validate(req.body);
-    
+
     if (error) {
-      return sendError(res, { 
-        status: 400, 
-        message: 'Invalid input', 
-        error: error.message 
+      return sendError(res, {
+        status: 400,
+        message: 'Invalid input',
+        error: error.message
       });
     }
-    
+
     const { moduleName, fields, apis } = value;
-    
+
     // Check if module already exists
     const generatedModules = backend.generatedModules?.generated || [];
     if (generatedModules.includes(moduleName)) {
-      return sendError(res, { 
-        status: 400, 
-        message: `Module ${moduleName} already exists` 
+      return sendError(res, {
+        status: 400,
+        message: `Module ${moduleName} already exists`
       });
     }
-    
+
     // Get the backend directory
     const backendDir = await getBackendDir(backend.userId, backend.name);
-    
+
     // Check if we're using the ultra-minimal format
     const configPath = path.join(backendDir, 'backend-config.json');
     let backendConfig;
-    
+
     if (fs.existsSync(configPath)) {
       // Read the single configuration file
       backendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
@@ -1045,41 +1045,41 @@ export const generateModuleForBackend = async (req, res) => {
         updatedAt: new Date().toISOString()
       };
     }
-    
+
     // Build fields object for modules
     const fieldsObj = {};
     fields.forEach(f => {
       fieldsObj[f.name] = { type: f.type };
       if (f.unique) fieldsObj[f.name].unique = true;
     });
-    
+
     // Add to modules
-    backendConfig.modules[moduleName] = { 
-      fields: fieldsObj, 
+    backendConfig.modules[moduleName] = {
+      fields: fieldsObj,
       apis,
       userId: req.user.id
     };
-    
+
     // Add to generatedModules
     if (!backendConfig.generatedModules) {
       backendConfig.generatedModules = { generated: [] };
     }
     backendConfig.generatedModules.generated.push(moduleName);
     backendConfig.updatedAt = new Date().toISOString();
-    
+
     // Save the updated configuration
     fs.writeFileSync(
       path.join(backendDir, 'backend-config.json'),
       JSON.stringify(backendConfig, null, 2)
     );
-    
+
     // Create a temporary directory to generate the model file
     const tempDir = path.join(process.cwd(), 'temp', `generate-${backend.id}-${Date.now()}`);
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir, { recursive: true });
       fs.mkdirSync(path.join(tempDir, 'models'), { recursive: true });
     }
-    
+
     // Generate model file directly
     const modelFields = Object.entries(fieldsObj)
       .map(([field, def]) => {
@@ -1091,7 +1091,7 @@ export const generateModuleForBackend = async (req, res) => {
         return `  ${field}: { type: ${dataType}${extra} }`;
       })
       .join(',\n');
-    
+
     const modelContent = `import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/db.js';
 import { getBaseFields } from './BaseModel.js';
@@ -1103,31 +1103,31 @@ ${modelFields}
 
 export default ${moduleName};
 `;
-    
+
     // Update backend in database
     const backendModules = backend.modules || {};
     backendModules[moduleName] = {
       fields,
       apis,
     };
-    
+
     backend.modules = backendModules;
-    
+
     const backendGeneratedModules = backend.generatedModules || { generated: [] };
     backendGeneratedModules.generated = [
       ...backendGeneratedModules.generated,
       moduleName,
     ];
-    
+
     backend.generatedModules = backendGeneratedModules;
-    
+
     // Clean up temp directory if it was created
     if (fs.existsSync(tempDir)) {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
-    
+
     await backend.save();
-    
+
     sendSuccess(res, {
       message: `Module ${moduleName} generated successfully`,
       data: {
@@ -1146,58 +1146,58 @@ export default ${moduleName};
 export const deleteModuleFromBackend = async (req, res) => {
   try {
     const { backendId, moduleName } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     // Synchronize database with file system before checking if module exists
     await syncBackendWithFileSystem(backend);
-    
+
     // Check if module exists
     const generatedModules = backend.generatedModules?.generated || [];
     if (!generatedModules.includes(moduleName)) {
-      return sendError(res, { 
-        status: 404, 
-        message: `Module ${moduleName} not found` 
+      return sendError(res, {
+        status: 404,
+        message: `Module ${moduleName} not found`
       });
     }
-    
+
     // Get the backend directory
     const backendDir = await getBackendDir(backend.userId, backend.name);
-    
+
     // Check if we're using the ultra-minimal format
     const configPath = path.join(backendDir, 'backend-config.json');
     let backendConfig;
-    
+
     if (fs.existsSync(configPath)) {
       // Read the single configuration file
       backendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-      
+
       // Remove module from modules
       if (backendConfig.modules && backendConfig.modules[moduleName]) {
         delete backendConfig.modules[moduleName];
       }
-      
+
       // Remove from generatedModules
       if (backendConfig.generatedModules && backendConfig.generatedModules.generated) {
         backendConfig.generatedModules.generated = backendConfig.generatedModules.generated.filter(
           m => m !== moduleName
         );
       }
-      
+
       backendConfig.updatedAt = new Date().toISOString();
-      
+
       // Save the updated configuration
       fs.writeFileSync(
         path.join(backendDir, 'backend-config.json'),
@@ -1209,19 +1209,19 @@ export const deleteModuleFromBackend = async (req, res) => {
       if (backendModules[moduleName]) {
         delete backendModules[moduleName];
       }
-      
+
       backend.modules = backendModules;
-      
+
       const backendGeneratedModules = backend.generatedModules || { generated: [] };
       backendGeneratedModules.generated = backendGeneratedModules.generated.filter(
         m => m !== moduleName
       );
-      
+
       backend.generatedModules = backendGeneratedModules;
     }
-    
+
     await backend.save();
-    
+
     sendSuccess(res, {
       message: `Module ${moduleName} deleted successfully`,
     });
@@ -1235,78 +1235,78 @@ export const deleteModuleFromBackend = async (req, res) => {
 export const updateModuleInBackend = async (req, res) => {
   try {
     const { backendId, moduleName } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     // Synchronize database with file system before checking if module exists
     await syncBackendWithFileSystem(backend);
-    
+
     // Check if module exists
     const generatedModules = backend.generatedModules?.generated || [];
     if (!generatedModules.includes(moduleName)) {
-      return sendError(res, { 
-        status: 404, 
-        message: `Module ${moduleName} not found` 
+      return sendError(res, {
+        status: 404,
+        message: `Module ${moduleName} not found`
       });
     }
-    
+
     // Add moduleName to the request body before validation
     const requestBody = {
       ...req.body,
       moduleName
     };
-    
+
     const { error, value } = moduleSchema.validate(requestBody);
-    
+
     if (error) {
-      return sendError(res, { 
-        status: 400, 
-        message: 'Invalid input', 
-        error: error.message 
+      return sendError(res, {
+        status: 400,
+        message: 'Invalid input',
+        error: error.message
       });
     }
-    
+
     const { fields, apis } = value;
-    
+
     // Get the backend directory
     const backendDir = await getBackendDir(backend.userId, backend.name);
-    
+
     // Check if we're using the ultra-minimal format
     const configPath = path.join(backendDir, 'backend-config.json');
     let backendConfig;
-    
+
     if (fs.existsSync(configPath)) {
       // Read the single configuration file
       backendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-      
+
       // Build fields object for modules
       const fieldsObj = {};
       fields.forEach(f => {
         fieldsObj[f.name] = { type: f.type };
         if (f.unique) fieldsObj[f.name].unique = true;
       });
-      
+
       // Update the module
-      backendConfig.modules[moduleName] = { 
-        fields: fieldsObj, 
+      backendConfig.modules[moduleName] = {
+        fields: fieldsObj,
         apis,
         userId: req.user.id
       };
-      
+
       backendConfig.updatedAt = new Date().toISOString();
-      
+
       // Save the updated configuration
       fs.writeFileSync(
         path.join(backendDir, 'backend-config.json'),
@@ -1315,24 +1315,24 @@ export const updateModuleInBackend = async (req, res) => {
     } else {
       // Legacy format - update backend object
       const backendModules = backend.modules || {};
-      
+
       // Build fields object for modules
       const fieldsObj = {};
       fields.forEach(f => {
         fieldsObj[f.name] = { type: f.type };
         if (f.unique) fieldsObj[f.name].unique = true;
       });
-      
+
       backendModules[moduleName] = {
         fields,
         apis,
       };
-      
+
       backend.modules = backendModules;
     }
-    
+
     await backend.save();
-    
+
     sendSuccess(res, {
       message: `Module ${moduleName} updated successfully`,
       data: {
@@ -1351,53 +1351,53 @@ export const updateModuleInBackend = async (req, res) => {
 export const exportBackend = async (req, res) => {
   try {
     const { backendId } = req.params;
-    
+
     const backend = await UserBackend.findOne({
       where: {
         id: backendId,
         ...(req.user.isAdmin ? {} : { userId: req.user.id }),
       },
     });
-    
+
     if (!backend) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend not found or you do not have access' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend not found or you do not have access'
       });
     }
-    
+
     const backendDir = await getBackendDir(backend.userId, backend.name);
-    
+
     if (!fs.existsSync(backendDir)) {
-      return sendError(res, { 
-        status: 404, 
-        message: 'Backend directory not found' 
+      return sendError(res, {
+        status: 404,
+        message: 'Backend directory not found'
       });
     }
-    
+
     // Create a ZIP archive
     const zipFileName = `${backend.name.toLowerCase().replace(/\s+/g, '-')}-backend.zip`;
-    
+
     // Create temp directory if it doesn't exist
     if (!fs.existsSync(path.join(process.cwd(), 'temp'))) {
       fs.mkdirSync(path.join(process.cwd(), 'temp'), { recursive: true });
     }
-    
+
     const zipFilePath = path.join(process.cwd(), 'temp', zipFileName);
-    
+
     // Create a write stream for the ZIP file
     const output = fs.createWriteStream(zipFilePath);
     const archive = archiver('zip', {
       zlib: { level: 9 }, // Maximum compression
     });
-    
+
     // Pipe the archive to the file
     archive.pipe(output);
-    
+
     // Check if we're using the ultra-minimal format
     const configPath = path.join(backendDir, 'backend-config.json');
     let backendConfig;
-    
+
     if (fs.existsSync(configPath)) {
       // Read the single configuration file
       backendConfig = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
@@ -1412,7 +1412,7 @@ export const exportBackend = async (req, res) => {
         generatedModules: backend.generatedModules
       };
     }
-    
+
     // Parse dbConfig if it's a string
     let dbConfig = backendConfig.dbConfig;
     if (typeof dbConfig === 'string') {
@@ -1423,21 +1423,21 @@ export const exportBackend = async (req, res) => {
         dbConfig = {};
       }
     }
-    
+
     // Add configuration files directly to the archive
-    
+
     // modules.json
     archive.append(
       JSON.stringify(backendConfig.modules || {}, null, 2),
       { name: 'modules.json' }
     );
-    
+
     // generatedModules.json
     archive.append(
       JSON.stringify(backendConfig.generatedModules || { generated: [] }, null, 2),
       { name: 'generatedModules.json' }
     );
-    
+
     // Generate a random JWT token
     const generateRandomToken = () => {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -1447,9 +1447,9 @@ export const exportBackend = async (req, res) => {
       }
       return token;
     };
-    
+
     const jwtToken = generateRandomToken();
-    
+
     // .env file
     const envContent = `PORT=5000
 DB_HOST=${dbConfig?.host || 'localhost'}
@@ -1458,9 +1458,9 @@ DB_PASSWORD=${dbConfig?.password || ''}
 DB_NAME=${dbConfig?.database || backendConfig.name.toLowerCase().replace(/\s+/g, '_')}
 JWT_SECRET=${jwtToken}
 `;
-    
+
     archive.append(envContent, { name: '.env' });
-    
+
     // package.json
     const packageJson = {
       name: backendConfig.name.toLowerCase().replace(/\s+/g, '-'),
@@ -1486,12 +1486,12 @@ JWT_SECRET=${jwtToken}
         'nodemon': '^3.0.1',
       },
     };
-    
+
     archive.append(
       JSON.stringify(packageJson, null, 2),
       { name: 'package.json' }
     );
-    
+
     // Create config directory and db.js
     const dbConfigContent = `import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
@@ -1521,9 +1521,9 @@ const connectDB = async () => {
 
 export { sequelize, connectDB };
 `;
-    
+
     archive.append(dbConfigContent, { name: 'config/db.js' });
-    
+
     // Add BaseModel.js
     const baseModelContent = `import { DataTypes } from 'sequelize';
 
@@ -1543,13 +1543,13 @@ export const getBaseFields = () => ({
   },
 });
 `;
-    
+
     archive.append(baseModelContent, { name: 'models/BaseModel.js' });
-    
+
     // Generate model files based on configuration
     const generatedModules = backendConfig.generatedModules?.generated || [];
     const modules = backendConfig.modules || {};
-    
+
     for (const moduleName of generatedModules) {
       const moduleConfig = modules[moduleName];
       if (moduleConfig && moduleConfig.fields) {
@@ -1564,7 +1564,7 @@ export const getBaseFields = () => ({
             return `  ${field}: { type: ${dataType}${extra} }`;
           })
           .join(',\n');
-        
+
         const modelContent = `import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/db.js';
 import { getBaseFields } from './BaseModel.js';
@@ -1576,18 +1576,18 @@ ${modelFields}
 
 export default ${moduleName};
 `;
-        
+
         archive.append(modelContent, { name: `models/${moduleName}.js` });
       }
     }
-    
+
     // Add utility files
     const utilsFiles = [
       'generateId.js',
       'pagination.js',
       'responseHandler.js',
     ];
-    
+
     utilsFiles.forEach(file => {
       const sourcePath = path.join(process.cwd(), 'utils', file);
       if (fs.existsSync(sourcePath)) {
@@ -1595,7 +1595,7 @@ export default ${moduleName};
         archive.append(fileContent, { name: `utils/${file}` });
       }
     });
-    
+
     // Generate models/index.js
     const modelIndexContent = `// Auto-generated models index file
 import { sequelize } from '../config/db.js';
@@ -1618,9 +1618,9 @@ export const syncModels = async () => {
   }
 };
 `;
-    
+
     archive.append(modelIndexContent, { name: 'models/index.js' });
-    
+
     // Generate controller and route files for each model
     for (const moduleName of generatedModules) {
       const moduleConfig = modules[moduleName];
@@ -1709,9 +1709,9 @@ export const delete${moduleName} = async (req, res) => {
   }
 };
 `;
-        
+
         archive.append(controllerContent, { name: `controllers/${moduleName.toLowerCase()}Controller.js` });
-        
+
         // Create route file for this module
         const routeContent = `import express from 'express';
 import {
@@ -1741,11 +1741,11 @@ router.delete('/:id', delete${moduleName});
 
 export default router;
 `;
-        
+
         archive.append(routeContent, { name: `routes/${moduleName.toLowerCase()}Routes.js` });
       }
     }
-    
+
     // Generate routes/index.js
     const routesIndexContent = `// Auto-generated routes index file
 import express from 'express';
@@ -1758,9 +1758,9 @@ ${generatedModules.map(moduleName => `router.use('/${moduleName.toLowerCase()}',
 
 export default router;
 `;
-    
+
     archive.append(routesIndexContent, { name: 'routes/index.js' });
-    
+
     // Generate main index.js
     const indexContent = `import express from 'express';
 import cors from 'cors';
@@ -1822,22 +1822,22 @@ const startServer = async () => {
 
 startServer();
 `;
-    
+
     archive.append(indexContent, { name: 'index.js' });
-    
+
     // Finalize the archive
     await archive.finalize();
-    
+
     // Wait for the archive to be written
     output.on('close', () => {
       // Set headers for file download
       res.setHeader('Content-Type', 'application/zip');
       res.setHeader('Content-Disposition', `attachment; filename=${zipFileName}`);
-      
+
       // Stream the file to the response
       const fileStream = fs.createReadStream(zipFilePath);
       fileStream.pipe(res);
-      
+
       // Delete the temporary files after sending
       fileStream.on('close', () => {
         fs.unlinkSync(zipFilePath);
@@ -1869,7 +1869,7 @@ export const migrateToUltraMinimal = async (req, res) => {
       try {
         // Get the backend directory
         const backendDir = await getBackendDir(backend.userId, backend.name);
-        
+
         // Skip if directory doesn't exist
         if (!fs.existsSync(backendDir)) {
           migrationResults.push({
@@ -1880,7 +1880,7 @@ export const migrateToUltraMinimal = async (req, res) => {
           });
           continue;
         }
-        
+
         // Check if already using ultra-minimal format
         const configPath = path.join(backendDir, 'backend-config.json');
         if (fs.existsSync(configPath)) {
@@ -1892,22 +1892,22 @@ export const migrateToUltraMinimal = async (req, res) => {
           });
           continue;
         }
-        
+
         // Read existing configuration
         const modulesPath = path.join(backendDir, 'modules.json');
         const generatedModulesPath = path.join(backendDir, 'generatedModules.json');
-        
+
         let modules = {};
         let generatedModules = { generated: [] };
-        
+
         if (fs.existsSync(modulesPath)) {
           modules = JSON.parse(fs.readFileSync(modulesPath, 'utf-8'));
         }
-        
+
         if (fs.existsSync(generatedModulesPath)) {
           generatedModules = JSON.parse(fs.readFileSync(generatedModulesPath, 'utf-8'));
         }
-        
+
         // Create the ultra-minimal configuration
         const backendConfig = {
           name: backend.name,
@@ -1921,13 +1921,13 @@ export const migrateToUltraMinimal = async (req, res) => {
           updatedAt: new Date().toISOString(),
           settings: backend.settings || {}
         };
-        
+
         // Create a backup directory
         const backupDir = path.join(backendDir, '_backup');
         if (!fs.existsSync(backupDir)) {
           fs.mkdirSync(backupDir, { recursive: true });
         }
-        
+
         // Move all files except models to backup
         const files = fs.readdirSync(backendDir);
         for (const file of files) {
@@ -1941,13 +1941,13 @@ export const migrateToUltraMinimal = async (req, res) => {
             }
           }
         }
-        
+
         // Save the ultra-minimal configuration
         fs.writeFileSync(
           path.join(backendDir, 'backend-config.json'),
           JSON.stringify(backendConfig, null, 2)
         );
-        
+
         // Delete all files and directories except models and _backup
         for (const file of files) {
           if (file !== '_backup' && file !== 'models') {
@@ -1959,7 +1959,7 @@ export const migrateToUltraMinimal = async (req, res) => {
             }
           }
         }
-        
+
         migrationResults.push({
           id: backend.id,
           name: backend.name,
@@ -1977,7 +1977,7 @@ export const migrateToUltraMinimal = async (req, res) => {
         });
       }
     }
-    
+
     sendSuccess(res, {
       message: 'Backend migration to ultra-minimal format completed',
       data: {
@@ -1990,9 +1990,63 @@ export const migrateToUltraMinimal = async (req, res) => {
     });
   } catch (err) {
     console.error('Error migrating backends to ultra-minimal format:', err);
-    sendError(res, { 
-      message: 'Failed to migrate backends', 
-      error: err.message 
+    sendError(res, {
+      message: 'Failed to migrate backends',
+      error: err.message
     });
+  }
+};
+
+// Get dashboard statistics
+export const getDashboardStats = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const isAdmin = req.user.isAdmin;
+
+    // Get stats for backends
+    const backends = await UserBackend.findAll({
+      where: isAdmin ? {} : { userId },
+    });
+
+    // Calculate total modules
+    let totalModules = 0;
+    backends.forEach(backend => {
+      if (backend.generatedModules && backend.generatedModules.generated) {
+        totalModules += backend.generatedModules.generated.length;
+      }
+    });
+
+    // Get total users if admin
+    let totalUsers = 0;
+    if (isAdmin) {
+      totalUsers = await User.count();
+    }
+
+    // Get recent activities (recent backends)
+    const recentBackends = await UserBackend.findAll({
+      where: isAdmin ? {} : { userId },
+      limit: 5,
+      order: [['createdAt', 'DESC']],
+    });
+
+    sendSuccess(res, {
+      message: 'Dashboard stats fetched successfully',
+      data: {
+        totalBackends: backends.length,
+        totalModules,
+        totalUsers: isAdmin ? totalUsers : null,
+        recentActivity: recentBackends.map(b => ({
+          id: b.id,
+          name: b.name,
+          description: b.description,
+          createdAt: b.createdAt,
+          type: 'backend_created'
+        })),
+        isAdmin
+      }
+    });
+  } catch (err) {
+    console.error('Error fetching dashboard stats:', err);
+    sendError(res, { message: 'Failed to fetch dashboard stats', error: err.message });
   }
 };

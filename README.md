@@ -1,5 +1,7 @@
 # Backend API Generator System
 
+![Dashboard Overview](./screenshots/dashboard.png)
+
 A powerful system for creating and managing custom backend APIs with automatic CRUD operations.
 
 ## 🚀 Overview
